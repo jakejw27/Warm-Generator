@@ -1,0 +1,191 @@
+import React, { useState } from "react";
+
+const ALL_MOVEMENTS = [
+  "Run", "Run (Sprint)", "Run (Endurance)", "Assault Bike", "Back Pause Squat", "Back Squat", "Bar Muscle Up", "Barbell Lunge", "Barbell Thruster", "Bench Press", "Bent Over Row", "Box Jump", "Box Pike Pushup", "Box Squat", "Box Step Up", "Broad Jump", "Burpee", "Butterfly Pull Up", "Chin Up", "Clean", "Clean Extension", "Clean Pull", "Deadlift", "Devil Press", "Double Under", "Dumbbell Clean", "Dumbbell Deadlift", "Dumbbell Front Squat", "Dumbbell Goblet Squat", "Dumbbell Ground To Overhead", "Dumbbell Hang Power Clean", "Dumbbell Hang Power Snatch", "Dumbbell Jerk", "Dumbbell Lunge", "Dumbbell Press", "Dumbbell Romanian Deadlift", "Dumbbell Single Leg Romanian Deadlift", "Dumbbell Snatch", "Dumbbell Swing", "Dumbbell Thruster", "Dumbbell Turkish Get Up", "Floor Press", "Front Box Squat", "Front Pause Squat", "Front Squat", "Goblet Squat", "Handstand", "Handstand Hold", "Handstand Pushup", "Hang Clean", "Hang Power Clean", "Hang Power Snatch", "Hang Squat Clean", "Hang Squat Snatch", "High Bar Back Squat", "Hollow Rock", "Jerk Balance", "Jerk Dip", "Jumping Jack", "Jumping Lunge", "Kettlebell Clean", "Kettlebell Jerk", "Kettlebell Lunge", "Kettlebell Press", "Kettlebell Romanian Deadlift", "Kettlebell Single Leg Romanian Deadlift", "Kettlebell Snatch", "Kettlebell Swing", "Kettlebell Thruster", "Kipping Pull Up", "Low Bar Back Squat", "Lunge", "Mountain Climber", "Muscle Clean", "Muscle Snatch", "Overhead Squat", "Pistol", "Power Clean", "Power Snatch", "Push Jerk", "Push Up", "Renegade Rows", "Ring Dip", "Ring Muscle Up", "Ring Row", "Romanian Deadlift", "Row", "Ski Erg", "Slam Ball", "Snatch", "Snatch Balance", "Snatch Extension", "Snatch Grip Deadlift", "Snatch Grip Push Press", "Snatch Pull", "Sotts Press", "Split Jerk", "Split Squat", "Squat", "Squat Clean", "Squat Jerk", "Squat Pause Clean", "Squat Pause Snatch", "Squat Snatch", "Stiff Legged Deadlift", "Strict Press", "Strict Pull Up", "Sumo Deadlift", "Sumo Deadlift High Pull", "Toes To Bar", "Turkish Get Up", "V Up", "Wall Ball", "Zurcher Squat"
+];
+
+const DURATION_OPTIONS = [
+  { label: "Short", value: 8 },
+  { label: "Medium", value: 12 },
+  { label: "Long", value: 18 }
+];
+
+const EQUIPMENT_OPTIONS = [
+  "Resistance Bands",
+  "PVC Pipe",
+  "Med Ball",
+  "Lacrosse Ball"
+];
+
+export default function CrossfitWarmupWebsite() {
+  const [lessMovement, setLessMovement] = useState([]);
+  const [moreMovement, setMoreMovement] = useState([]);
+  const [selectedDuration, setSelectedDuration] = useState(DURATION_OPTIONS[1]);
+  const [warmupSections, setWarmupSections] = useState([]);
+  const [estimatedDuration, setEstimatedDuration] = useState(selectedDuration.value);
+  const [lessSearch, setLessSearch] = useState("");
+  const [moreSearch, setMoreSearch] = useState("");
+  const [equipment, setEquipment] = useState([]);
+
+  const filteredLess = ALL_MOVEMENTS.filter(m => m.toLowerCase().includes(lessSearch.toLowerCase()));
+  const filteredMore = ALL_MOVEMENTS.filter(m => m.toLowerCase().includes(moreSearch.toLowerCase()));
+
+  const toggleSelection = (setter, value) => {
+    setter(prev => (prev.includes(value) ? prev.filter(x => x !== value) : [...prev, value]));
+  };
+
+  const clearSelection = setter => setter([]);
+
+  const generateWarmupForMovement = (movement) => {
+    const lower = movement.toLowerCase();
+
+    if (lower.includes("run")) return ["400m easy jog", "High knees 2x20m", "Butt kicks 2x20m", "Strides 3x50m"];
+    if (lower.includes("squat")) return ["10 Air Squats", "10 Jump Squats", "5 Tempo Squats", "10 Cossack Squats"];
+    if (lower.includes("snatch")) return ["10 PVC Snatch Pass-Throughs", "5 Snatch Grip Deadlifts", "5 Overhead Squats", "5 Hang Power Snatches"];
+    if (lower.includes("clean")) return ["10 PVC Front Squats", "5 Hang Power Cleans", "5 Front Rack Lunges", "5 Power Cleans"];
+    if (lower.includes("deadlift")) return ["10 Good Mornings", "10 Glute Bridges", "10 Romanian Deadlifts", "5 Light Deadlifts"];
+    if (lower.includes("press") || lower.includes("jerk")) return ["10 Shoulder Circles", "10 Banded Pull-Aparts", "5 Strict Press", "5 Push Jerks"];
+    if (lower.includes("pull up")) return ["10 Ring Rows", "10 Scap Pull Ups", "5 Kipping Swings", "3 Pull Ups"];
+    if (lower.includes("muscle up")) return ["5 Ring Rows", "5 Dips", "3 Transitions", "3 Muscle Ups"];
+    if (lower.includes("bike") || lower.includes("row") || lower.includes("ski")) return ["2 min easy pace", "30s faster pace x2", "10 Cal moderate pace"];
+    return ["5 min general mobility", "10 dynamic stretches", "5 light reps of movement"];
+  };
+
+  const handleGenerate = () => {
+    const duration = selectedDuration.value + Math.floor((lessMovement.length + moreMovement.length) / 2);
+
+    let allWarmups = [...lessMovement, ...moreMovement]
+      .flatMap(m => generateWarmupForMovement(m));
+
+    allWarmups = [...new Set(allWarmups)];
+
+    if (equipment.includes("Resistance Bands")) {
+      allWarmups.push("Banded shoulder mobility and glute activation (monster walks, pull-aparts)");
+    }
+    if (equipment.includes("PVC Pipe")) {
+      allWarmups.push(
+        "PVC Pipe Drills: 10 Pass-Throughs, 10 Around-the-Worlds, 10 Overhead Squats, 5 Snatch Balances"
+      );
+    }
+    if (equipment.includes("Med Ball")) {
+      allWarmups.push("Med Ball Drills: 10 Wall Tosses, 10 Overhead Slams, 10 Rotational Throws");
+    }
+    if (equipment.includes("Lacrosse Ball")) {
+      allWarmups.push("Lacrosse Ball Mobility: 1 min each shoulder, 1 min each glute");
+    }
+
+    const warmup = [
+      {
+        title: "Complete Warmup Routine",
+        items: allWarmups
+      }
+    ];
+
+    setWarmupSections(warmup);
+    setEstimatedDuration(duration);
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 p-6">
+      <header className="text-center mb-6">
+        <h1 className="text-3xl font-bold">CrossFit Warmup Generator</h1>
+        <p className="text-sm text-gray-600">Pick movements, select equipment, and choose your warm-up duration.</p>
+      </header>
+
+      <main className="max-w-5xl mx-auto bg-white p-6 rounded-xl shadow">
+        <div className="grid md:grid-cols-2 gap-6">
+          <div>
+            <div className="flex items-start justify-between mb-2">
+              <div>
+                <label className="block text-sm font-medium">Less Impactful Movements</label>
+                <div className="mt-1 text-xs text-gray-600">{lessMovement.length} selected</div>
+              </div>
+              <button onClick={() => clearSelection(setLessMovement)} className="text-sm text-red-600 hover:underline">Clear</button>
+            </div>
+            <div className="min-h-[52px] mb-3 p-2 border rounded bg-gray-50 text-sm text-gray-700">
+              {lessMovement.length > 0 ? lessMovement.join(', ') : <span className="text-gray-400">None selected</span>}
+            </div>
+            <input placeholder="Search movements..." value={lessSearch} onChange={e => setLessSearch(e.target.value)} className="w-full mb-2 p-2 border rounded" />
+            <div className="max-h-72 overflow-y-auto border rounded p-1 grid gap-1">
+              {filteredLess.map(m => (
+                <button key={`less-${m}`} type="button" onClick={() => toggleSelection(setLessMovement, m)} className={`text-left px-3 py-2 rounded flex items-center justify-between ${lessMovement.includes(m) ? 'bg-blue-600 text-white' : 'bg-gray-100 hover:bg-gray-200'}`}>
+                  <span className="truncate">{m}</span>
+                  {lessMovement.includes(m) && <span className="ml-2 text-xs opacity-80">Selected</span>}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <div className="flex items-start justify-between mb-2">
+              <div>
+                <label className="block text-sm font-medium">More Impactful Movements</label>
+                <div className="mt-1 text-xs text-gray-600">{moreMovement.length} selected</div>
+              </div>
+              <button onClick={() => clearSelection(setMoreMovement)} className="text-sm text-red-600 hover:underline">Clear</button>
+            </div>
+            <div className="min-h-[52px] mb-3 p-2 border rounded bg-gray-50 text-sm text-gray-700">
+              {moreMovement.length > 0 ? moreMovement.join(', ') : <span className="text-gray-400">None selected</span>}
+            </div>
+            <input placeholder="Search movements..." value={moreSearch} onChange={e => setMoreSearch(e.target.value)} className="w-full mb-2 p-2 border rounded" />
+            <div className="max-h-72 overflow-y-auto border rounded p-1 grid gap-1">
+              {filteredMore.map(m => (
+                <button key={`more-${m}`} type="button" onClick={() => toggleSelection(setMoreMovement, m)} className={`text-left px-3 py-2 rounded flex items-center justify-between ${moreMovement.includes(m) ? 'bg-blue-600 text-white' : 'bg-gray-100 hover:bg-gray-200'}`}>
+                  <span className="truncate">{m}</span>
+                  {moreMovement.includes(m) && <span className="ml-2 text-xs opacity-80">Selected</span>}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex justify-center mt-8 mb-6 gap-4">
+          {DURATION_OPTIONS.map(opt => (
+            <button key={opt.label} onClick={() => setSelectedDuration(opt)} className={`px-4 py-2 rounded border ${selectedDuration.label === opt.label ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-gray-700 border-gray-300'}`}>
+              {opt.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex flex-col items-center mb-6">
+          <h3 className="text-sm font-medium mb-2">Equipment Owned</h3>
+          <div className="flex flex-wrap justify-center gap-4">
+            {EQUIPMENT_OPTIONS.map(eq => (
+              <label key={eq} className="flex items-center space-x-2">
+                <input type="checkbox" checked={equipment.includes(eq)} onChange={() => toggleSelection(setEquipment, eq)} />
+                <span className="text-sm">{eq}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-6 flex justify-end">
+          <button onClick={handleGenerate} className="px-4 py-2 bg-blue-600 text-white rounded">Generate Warmup</button>
+        </div>
+
+        {warmupSections.length > 0 && (
+          <section className="mt-6">
+            <div className="flex items-baseline justify-between">
+              <h2 className="text-xl font-semibold">Warmup</h2>
+              <div className="text-sm text-gray-600">Estimated duration: {estimatedDuration} min</div>
+            </div>
+            <div className="mt-3 space-y-3">
+              {warmupSections.map((sec, i) => (
+                <div key={i} className="p-4 border rounded bg-gray-50">
+                  <h3 className="font-semibold">{sec.title}</h3>
+                  <ul className="list-disc list-inside mt-2 text-sm">
+                    {sec.items.map((it, j) => (
+                      <li key={j}>{it}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+      </main>
+
+      <footer className="text-center mt-6 text-xs text-gray-500">© {new Date().getFullYear()} CrossFit Warmup Generator</footer>
+    </div>
+  );
+}
